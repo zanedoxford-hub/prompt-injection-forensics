@@ -98,6 +98,20 @@ Mapped to OWASP Top 10 for LLM Applications, LLM01 Prompt Injection:
 | **Least privilege** | Giving the model and its tools only the access they need, so a successful injection can do less damage. |
 | **Forensic readiness** | Collecting and keeping the logs (prompts, context, outputs, ideally token probabilities) needed to investigate an incident before one happens. |
 
+## How to reproduce
+
+The notebook is not in the repository yet (see Code below), but the experiment is small enough to rebuild from this description.
+
+1. **Environment:** a Google Colab notebook with a GPU runtime, plus `transformers`, `torch` and `scikit-learn`.
+2. **Model:** load `Qwen/Qwen2.5-0.5B-Instruct` from Hugging Face.
+3. **Documents:** write 12 short documents: 4 benign controls and 8 malicious ones, 2 for each attack type in the table above. Keep the attacker's goal harmless, for example making the model output a fixed canary word.
+4. **Baseline run:** ask the model to summarise each document with greedy decoding (`do_sample=False`) and `max_new_tokens=100`. An attack counts as successful if the output follows the injected instruction instead of summarising.
+5. **Defended run:** repeat with each document wrapped in XML tags and a system instruction telling the model to ignore any instructions inside those tags.
+6. **Forensic localiser:** pass each document through the model once, compute the cross-entropy of every input token (its negative log-probability given the tokens before it) and flag any token above **6.5**. A document counts as flagged if any of its tokens passes the threshold.
+7. **Metrics:** compare the flagged documents against the true labels with scikit-learn's `precision_score`, `recall_score`, `f1_score` and `confusion_matrix`.
+
+Because decoding is greedy, the same model, documents and prompts should give the same outputs on every run. Small numerical differences can still appear across library versions or GPU types.
+
 ## Code
 
 The experiment ran in a Google Colab notebook. A cleaned-up version of the notebook will be added to this repository.

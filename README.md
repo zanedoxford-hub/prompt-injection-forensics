@@ -70,6 +70,18 @@ Mapped to OWASP Top 10 for LLM Applications, LLM01 Prompt Injection:
 - Use anomaly detection on token-level signals as one detection layer, tuned to your own data.
 - Align governance with the NIST AI Risk Management Framework and Australia's Voluntary AI Safety Standard.
 
+## OWASP LLM Top 10 mapping
+
+How this project relates to the [OWASP Top 10 for LLM Applications (2025)](https://genai.owasp.org/llm-top-10/). Only the entries the experiment touches are listed; the rest (sensitive information disclosure, supply chain, data and model poisoning, misinformation, unbounded consumption) are out of scope.
+
+| OWASP entry | How it relates to this project | Coverage |
+|---|---|---|
+| **LLM01 Prompt Injection** | The main subject. All 8 malicious documents are indirect prompt injections hidden in retrieved content, tested with and without the dual-stage defence, and located with the cross-entropy forensic tool. | Tested directly |
+| **LLM05 Improper Output Handling** | A successful injection changed the model's output (the CANARY word instead of a summary). If that output were passed to another system without checks, the injection would travel with it. | Shown by the attack results, not tested further |
+| **LLM06 Excessive Agency** | The summariser had no tools, so a successful injection could only change text. The least-privilege recommendation above is about keeping it that way when tools are added. | Recommendation only |
+| **LLM07 System Prompt Leakage** | Not tested. Related work on prompt leaking (PLeak, reference 4) uses the same shared-context weakness to extract the system prompt. | Background only |
+| **LLM08 Vector and Embedding Weaknesses** | The pipeline is a simple RAG pattern, and poisoned documents in a retrieval store are the delivery route for indirect injection. Retrieval itself was not attacked; documents were given to the model directly. | Background only |
+
 ## Limitations
 
 - Small model (0.5B parameters) and a small dataset (12 documents), so these numbers show the method works rather than how it performs at scale.
